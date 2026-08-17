@@ -1,0 +1,73 @@
+plugins {
+    id 'java'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'org.example'
+version = '0.0.1-SNAPSHOT'
+description = 'rag-springai-demo'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://repo.spring.io/milestone' }
+    maven { url 'https://repo.spring.io/snapshot' }
+    maven {
+        name = 'Central Portal Snapshots'
+        url = 'https://central.sonatype.com/repository/maven-snapshots/'
+    }
+}
+
+// ========== 所有版本统一集中管理区 ==========
+ext {
+    // Spring
+    set('springBootVersion', "3.5.14")
+
+    // Spring AI（GA 稳定版，兼容 Spring Boot 3.5.x）
+    set('springAiVersion', "1.0.6")
+
+    // 第三方组件
+    set('lombokVersion', "1.18.20")
+    set('commonsCollections4Version', "4.4")
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-web:${springBootVersion}")
+    implementation("org.springframework.boot:spring-boot-starter-webflux:${springBootVersion}")
+    implementation("org.springframework.boot:spring-boot-starter-data-mongodb:${springBootVersion}")
+
+    // Spring AI：OpenAI 兼容端点（DeepSeek / 千问 DashScope）
+    implementation("org.springframework.ai:spring-ai-openai")
+    // Spring AI：本地 ONNX 向量嵌入模型
+    implementation("org.springframework.ai:spring-ai-transformers")
+    // Spring AI：RAG 检索增强（QuestionAnswerAdvisor）
+    implementation("org.springframework.ai:spring-ai-advisors-vector-store")
+    // Spring AI：文档解析（docx -> Document）
+    implementation("org.springframework.ai:spring-ai-tika-document-reader")
+
+    implementation("org.apache.commons:commons-collections4:${commonsCollections4Version}")
+
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
